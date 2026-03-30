@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danz — Gamer & Coder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0D0C12; color: #fff; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2D2B3B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B4860; }
+
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #0D0C12;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .loader-logo {
+      font-size: 3rem; font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f43f5e, #ec4899, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: logoPulse 1s ease-in-out infinite;
+    }
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.06); filter: brightness(1.3); }
+    }
+
+    .loader-bar-track {
+      width: 200px; height: 3px; background: rgba(255,255,255,0.06);
+      border-radius: 4px; margin-top: 1.5rem; overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%; width: 0%; border-radius: 4px;
+      background: linear-gradient(90deg, #f43f5e, #ec4899, #a855f7);
+      box-shadow: 0 0 15px rgba(244,63,94,0.4);
+      transition: width 0.15s ease;
+    }
+    .loader-percent {
+      margin-top: 0.75rem; font-size: 0.7rem; font-weight: 600;
+      color: rgb(100,116,139); letter-spacing: 0.15em; text-transform: uppercase;
+    }
+
+    .loader-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .loader-particle {
+      position: absolute; width: 2px; height: 2px; background: rgba(244,63,94,0.4);
+      border-radius: 50%; animation: floatP 2s ease-in-out infinite;
+    }
+    @keyframes floatP {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .glitch { position: relative; display: inline-block; }
+    .glitch::before, .glitch::after {
+      content: attr(data-text); position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; overflow: hidden;
+    }
+    .glitch::before {
+      color: #0ff; z-index: -1;
+      animation: glitch1 3s infinite linear alternate-reverse;
+      clip-path: inset(0 0 65% 0);
+    }
+    .glitch::after {
+      color: #f43f5e; z-index: -1;
+      animation: glitch2 2s infinite linear alternate-reverse;
+      clip-path: inset(65% 0 0 0);
+    }
+    @keyframes glitch1 {
+      0%, 90% { transform: translate(0); }
+      92% { transform: translate(-3px, 1px); }
+      94% { transform: translate(3px, -1px); }
+      96% { transform: translate(-2px, 2px); }
+      98% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+    @keyframes glitch2 {
+      0%, 88% { transform: translate(0); }
+      90% { transform: translate(3px, -1px); }
+      93% { transform: translate(-3px, 1px); }
+      95% { transform: translate(2px, 2px); }
+      97% { transform: translate(-2px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes typing {
+      from { width: 0; } to { width: 100%; }
+    }
+    @keyframes blink { 50% { border-color: transparent; } }
+
+    .animate-float { animation: float 4s ease-in-out infinite; }
+    .animate-spin-slow { animation: spin-slow 4s linear infinite; }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-left.active { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-right.active { opacity: 1; transform: translateX(0); }
+    .reveal-scale { opacity: 0; transform: scale(0.85); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-scale.active { opacity: 1; transform: scale(1); }
+
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+    }
+
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; pointer-events: none; }
+
+    .avatar-ring {
+      background: conic-gradient(#f43f5e, #ec4899, #a855f7, #6366f1, #f43f5e);
+      padding: 3px; border-radius: 50%;
+      animation: spin-slow 4s linear infinite;
+    }
+
+    .typing-text {
+      overflow: hidden; white-space: nowrap;
+      border-right: 2px solid #f43f5e;
+      animation: typing 2.5s steps(30) 0.3s forwards, blink 0.7s step-end infinite;
+      width: 0; display: inline-block;
+    }
+
+    .tiktok-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1rem; padding: 1.25rem 1.5rem;
+      cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative; overflow: hidden; text-decoration: none; color: inherit;
+    }
+    .tiktok-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(244,63,94,0.08), rgba(168,85,247,0.08));
+      opacity: 0; transition: opacity 0.4s ease;
+    }
+    .tiktok-card:hover::before { opacity: 1; }
+    .tiktok-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: rgba(244,63,94,0.3);
+      box-shadow: 0 20px 40px -12px rgba(244,63,94,0.15);
+    }
+
+    .game-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1.5rem; overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .game-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    }
+    .game-card-img { height: 200px; position: relative; overflow: hidden; }
+    .game-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
+    .game-card:hover .game-card-img img { transform: scale(1.1); }
+    .game-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(13,12,18,0.95) 0%, rgba(13,12,18,0.3) 50%, transparent 100%);
+    }
+
+    .username-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 0.75rem; padding: 0.75rem 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    .username-box:hover { border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.05); }
+    .username-box:active { transform: scale(0.97); }
+
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: linear-gradient(135deg, #f43f5e, #ec4899);
+      color: #fff; padding: 0.75rem 1.5rem; border-radius: 9999px;
+      font-size: 0.8rem; font-weight: 600; z-index: 100;
+      box-shadow: 0 10px 30px rgba(244,63,94,0.3);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .nav-glass {
+      background: rgba(13,12,18,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1rem; padding: 1.5rem; text-align: center;
+      transition: all 0.4s ease;
+    }
+    .stat-card:hover { border-color: rgba(244,63,94,0.2); background: rgba(244,63,94,0.03); }
+
+    .code-block {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1rem; padding: 1.5rem;
+      font-family: 'Courier New', monospace; font-size: 0.8rem;
+      line-height: 1.8; overflow-x: auto;
+    }
+    .code-keyword { color: #c084fc; }
+    .code-string { color: #34d399; }
+    .code-comment { color: rgb(100,116,139); }
+    .code-func { color: #60a5fa; }
+    .code-var { color: #f472b6; }
+    .code-number { color: #fb923c; }
+
+    .skill-tag {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 9999px; padding: 0.5rem 1.25rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
+      transition: all 0.3s ease; cursor: default;
+    }
+    .skill-tag:hover { background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.3); color: #f43f5e; }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+    }
+  </style>
+</head>
+<body class="grid-bg">
+
+  <!-- LOADING SCREEN (CEPAT) -->
+  <div id="loader">
+    <div class="loader-particles" id="loaderParticles"></div>
+    <div class="loader-logo">DANZ</div>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loaderBar"></div>
+    </div>
+    <div class="loader-percent" id="loaderPercent">Loading 0%</div>
+  </div>
+
+  <div class="toast" id="toast">✓ Copied!</div>
+
+  <!-- NAV -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="text-lg font-bold tracking-tight">
+        <span style="background: linear-gradient(135deg, #f43f5e, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Danz</span>
+        <span style="color: rgb(148,163,184); font-weight: 400;">.dev</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#about" class="text-sm text-slate-400 hover:text-white transition-colors">About</a>
+        <a href="#games" class="text-sm text-slate-400 hover:text-white transition-colors">Games</a>
+        <a href="#coding" class="text-sm text-slate-400 hover:text-white transition-colors">Coding</a>
+        <a href="#tiktok" class="text-sm text-slate-400 hover:text-white transition-colors">TikTok</a>
+      </div>
+      <span class="text-xs font-semibold px-3 py-1.5 rounded-full border" style="border-color: rgba(52,211,153,0.3); color: #34d399; background: rgba(52,211,153,0.05);">Online</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="min-h-screen flex items-center justify-center relative overflow-hidden" id="hero">
+    <div class="orb" style="width:500px;height:500px;background:#f43f5e;top:-10%;right:-10%;"></div>
+    <div class="orb" style="width:400px;height:400px;background:#a855f7;bottom:-10%;left:-10%;"></div>
+    <div class="absolute animate-spin-slow" style="width:600px;height:600px;border:1px solid rgba(255,255,255,0.03);border-radius:50%;top:50%;left:50%;margin-top:-300px;margin-left:-300px;"></div>
+
+    <div class="text-center relative z-10 px-6" id="heroContent" style="opacity:0;">
+      <div class="flex justify-center mb-8">
+        <div class="avatar-ring">
+          <div class="w-28 h-28 rounded-full overflow-hidden" style="background: linear-gradient(135deg, #1a1823, #2D2B3B);">
+            <img src="https://picsum.photos/seed/danz-avatar/300/300.jpg" alt="Danz" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-center mb-6">
+        <span class="text-xs font-semibold px-4 py-2 rounded-full" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: rgb(148,163,184);">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-2" style="animation: blink 1.5s infinite;"></span>
+          15 y/o • Gamer • Coder
+        </span>
+      </div>
+      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 glitch" data-text="DANZ">DANZ</h1>
+      <p class="text-lg md:text-xl font-light mb-2" style="color: rgb(203,213,225);">Destroying enemies & debugging code</p>
+      <div class="mb-10">
+        <span class="typing-text text-sm font-mono" style="color: #f43f5e;">console.log("Welcome to my world");</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#games" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 hover:scale-105" style="background: linear-gradient(135deg, #f43f5e, #ec4899); color: #fff; box-shadow: 0 10px 25px -5px rgba(244,63,94,0.3);">
+          <span class="iconify" data-icon="solar:gamepad-bold-duotone" data-width="20"></span>
+          My Games
+        </a>
+        <a href="#tiktok" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 hover:scale-105" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #fff;">
+          <span class="iconify" data-icon="ri:tiktok-fill" data-width="18" style="color: #f43f5e;"></span>
+          TikTok
+        </a>
+      </div>
+      <div class="mt-16 animate-float">
+        <span class="iconify text-slate-600" data-icon="solar:alt-arrow-down-linear" data-width="24"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="py-16 px-6">
+    <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="stat-card reveal" style="transition-delay:0s;">
+        <div class="text-2xl font-bold mb-1" style="color:#f43f5e;">15</div>
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Years Old</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.1s;">
+        <div class="text-2xl font-bold mb-1" style="color:#a855f7;">2</div>
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Games</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.2s;">
+        <div class="text-2xl font-bold mb-1" style="color:#6366f1;">3</div>
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">TikToks</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.3s;">
+        <div class="text-2xl font-bold mb-1" style="color:#34d399;">∞</div>
+        <div class="text-xs font-medium text-slate-500 uppercase tracking-wider">Motivation</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-4xl mx-auto"></div>
+
+  <!-- ABOUT -->
+  <section class="py-24 px-6 relative" id="about">
+    <div class="orb" style="width:350px;height:350px;background:#ec4899;top:20%;left:-5%;"></div>
+    <div class="max-w-6xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal-left">
+          <span class="text-xs font-bold uppercase tracking-widest mb-4 block" style="color:#f43f5e;">About Me</span>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-6">
+            Kenalan dulu, <br><span style="background:linear-gradient(135deg,#f43f5e,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">nama gw Danz</span>
+          </h2>
+          <p class="text-slate-400 leading-relaxed mb-6">
+            Umur 15 tahun, hidup di dunia dimana <strong class="text-white">gaming</strong> dan <strong class="text-white">coding</strong> itu nyawa gw. Gw nggak cuma main game — gw bener-bener nge-huni dunia digital.
+          </p>
+          <p class="text-slate-400 leading-relaxed mb-8">
+            Siang coding, malam push rank. Itulah hidup gw. Kalau lo nyari orang yang bisa nge-game sekaligus nge-code, lo udah nemuin orangnya.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">HTML/CSS</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">Free Fire</span>
+            <span class="skill-tag">Roblox</span>
+            <span class="skill-tag">Problem Solving</span>
+          </div>
+        </div>
+        <div class="reveal-right">
+          <div class="code-block">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-3 h-3 rounded-full" style="background:#f43f5e;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#fbbf24;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#34d399;"></div>
+              <span class="text-xs text-slate-600 ml-2">danz.js</span>
+            </div>
+            <div>
+              <span class="code-keyword">const</span> <span class="code-var">danz</span> = {<br>
+              &nbsp;&nbsp;<span class="code-func">name</span>: <span class="code-string">"Danz"</span>,<br>
+              &nbsp;&nbsp;<span class="code-func">age</span>: <span class="code-number">15</span>,<br>
+              &nbsp;&nbsp;<span class="code-func">hobbies</span>: [<span class="code-string">"Gaming"</span>, <span class="code-string">"Coding"</span>],<br>
+              &nbsp;&nbsp;<span class="code-func">motto</span>: <span class="code-string">"Code by day, frag by night"</span>,<br>
+              &nbsp;&nbsp;<span class="code-func">isAwesome</span>: <span class="code-keyword">true</span>,<br>
+              };<br><br>
+              <span class="code-comment">// Always pushing limits</span><br>
+              <span class="code-keyword">while</span> (<span class="code-var">danz</span>.<span class="code-func">isAlive</span>) {<br>
+              &nbsp;&nbsp;<span class="code-var">danz</span>.<span class="code-func">code</span>();<br>
+              &nbsp;&nbsp;<span class="code-var">danz</span>.<span class="code-func">play</span>();<br>
+              &nbsp;&nbsp;<span class="code-var">danz</span>.<span class="code-func">improve</span>();<br>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-4xl mx-auto"></div>
+
+  <!-- GAMES -->
+  <section class="py-24 px-6 relative" id="games">
+    <div class="orb" style="width:400px;height:400px;background:#6366f1;bottom:0;right:-10%;"></div>
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <span class="text-xs font-bold uppercase tracking-widest mb-4 block" style="color:#f43f5e;">Game IDs</span>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+          Akun Game <span style="background:linear-gradient(135deg,#f43f5e,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Gw</span>
+        </h2>
+        <p class="text-slate-400 text-base max-w-md mx-auto">Klik username buat copy, terus add gw di game lo.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div class="game-card reveal-scale" style="transition-delay:0s;">
+          <div class="game-card-img">
+            <img src="https://picsum.photos/seed/roblox-game-banner/800/400.jpg" alt="Roblox">
+            <div class="game-card-overlay"></div>
+            <div class="absolute top-4 left-4">
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg" style="background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.1);">Roblox</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4">
+              <h3 class="text-xl font-bold mb-1">Roblox</h3>
+              <p class="text-xs text-slate-400">Main di berbagai game mode, dari survival sampe roleplay</p>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="username-box" onclick="copyText('FAYYIS11')">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(244,63,94,0.1);">
+                  <span class="iconify" data-icon="solar:gamepad-bold-duotone" data-width="20" style="color:#f43f5e;"></span>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500 mb-0.5">Username</div>
+                  <div class="text-sm font-bold tracking-wide">FAYYIS11</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-600 hidden sm:block">Copy</span>
+                <span class="iconify text-slate-500" data-icon="solar:copy-linear" data-width="16"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="game-card reveal-scale" style="transition-delay:0.15s;">
+          <div class="game-card-img">
+            <img src="https://picsum.photos/seed/freefire-game-action/800/400.jpg" alt="Free Fire">
+            <div class="game-card-overlay"></div>
+            <div class="absolute top-4 left-4">
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg" style="background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.1);">Free Fire</span>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4">
+              <h3 class="text-xl font-bold mb-1">Free Fire</h3>
+              <p class="text-xs text-slate-400">Push rank, headshot machine, BOSS mode activated</p>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="username-box" onclick="copyText('†DanzStar★')">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(168,85,247,0.1);">
+                  <span class="iconify" data-icon="solar:fire-bold-duotone" data-width="20" style="color:#a855f7;"></span>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500 mb-0.5">IGN</div>
+                  <div class="text-sm font-bold tracking-wide">†DanzStar★</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-600 hidden sm:block">Copy</span>
+                <span class="iconify text-slate-500" data-icon="solar:copy-linear" data-width="16"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-4xl mx-auto"></div>
+
+  <!-- CODING -->
+  <section class="py-24 px-6 relative" id="coding">
+    <div class="orb" style="width:350px;height:350px;background:#34d399;top:10%;right:10%;"></div>
+    <div class="max-w-6xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal-left order-2 md:order-1">
+          <div class="rounded-2xl overflow-hidden" style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.06);">
+            <div class="flex items-center gap-2 px-5 py-3" style="background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.05);">
+              <div class="w-3 h-3 rounded-full" style="background:#f43f5e;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#fbbf24;"></div>
+              <div class="w-3 h-3 rounded-full" style="background:#34d399;"></div>
+              <span class="text-xs text-slate-600 ml-2 font-mono">terminal — danz@dev</span>
+            </div>
+            <div class="p-5 font-mono text-xs leading-7">
+              <div class="text-emerald-400">danz@dev:~$ <span class="text-white">whoami</span></div>
+              <div class="text-slate-400 ml-4">Danz — 15yo Developer & Gamer</div>
+              <br>
+              <div class="text-emerald-400">danz@dev:~$ <span class="text-white">cat skills.txt</span></div>
+              <div class="text-slate-400 ml-4">HTML ████████████████ 95%</div>
+              <div class="text-slate-400 ml-4">CSS  ███████████████░ 90%</div>
+              <div class="text-slate-400 ml-4">JS   ██████████████░░ 80%</div>
+              <div class="text-slate-400 ml-4">Py   ████████████░░░░ 70%</div>
+              <br>
+              <div class="text-emerald-400">danz@dev:~$ <span class="text-white">echo $STATUS</span></div>
+              <div class="text-slate-400 ml-4">🟢 Always learning, never stopping</div>
+              <br>
+              <div class="text-emerald-400">danz@dev:~$ <span class="text-white" style="animation:blink 1s infinite;">_</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal-right order-1 md:order-2">
+          <span class="text-xs font-bold uppercase tracking-widest mb-4 block" style="color:#34d399;">Coding</span>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-6">
+            Ngoding itu <span style="background:linear-gradient(135deg,#34d399,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">seru</span>
+          </h2>
+          <p class="text-slate-400 leading-relaxed mb-6">Gw mulai coding karena penasaran. Sekarang? Gw udah bisa bikin web, bot, dan macem-macem. Umur 15 bukan alasan buat stop belajar.</p>
+          <p class="text-slate-400 leading-relaxed mb-8">Setiap baris code yang gw tulis itu kayak satu langkah maju. Dan gw nggak pernah mau berhenti jalan.</p>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+              <span class="iconify mb-2" data-icon="solar:code-bold-duotone" data-width="28" style="color:#f43f5e;"></span>
+              <div class="text-sm font-semibold">Web Dev</div>
+              <div class="text-xs text-slate-500 mt-1">HTML, CSS, JS</div>
+            </div>
+            <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+              <span class="iconify mb-2" data-icon="solar:programming-bold-duotone" data-width="28" style="color:#a855f7;"></span>
+              <div class="text-sm font-semibold">Python</div>
+              <div class="text-xs text-slate-500 mt-1">Automation & Bot</div>
+            </div>
+            <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+              <span class="iconify mb-2" data-icon="solar:bug-bold-duotone" data-width="28" style="color:#6366f1;"></span>
+              <div class="text-sm font-semibold">Debugging</div>
+              <div class="text-xs text-slate-500 mt-1">Error? Fix it.</div>
+            </div>
+            <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);">
+              <span class="iconify mb-2" data-icon="solar:rocket-2-bold-duotone" data-width="28" style="color:#34d399;"></span>
+              <div class="text-sm font-semibold">Fast Learner</div>
+              <div class="text-xs text-slate-500 mt-1">Always evolving</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-4xl mx-auto"></div>
+
+  <!-- TIKTOK -->
+  <section class="py-24 px-6 relative" id="tiktok">
+    <div class="orb" style="width:400px;height:400px;background:#f43f5e;top:30%;left:50%;transform:translateX(-50%);"></div>
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="reveal">
+        <span class="text-xs font-bold uppercase tracking-widest mb-4 block" style="color:#f43f5e;">Social Media</span>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+          TikTok <span style="background:linear-gradient(135deg,#f43f5e,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Gw</span>
+        </h2>
+        <p class="text-slate-400 text-base max-w-md mx-auto mb-12">Klik salah satu aja, langsung ke akun TikTok gw.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-stretch">
+        <a href="https://www.tiktok.com/@Danzsst" target="_blank" class="tiktok-card reveal-scale flex-1" style="transition-delay:0s;">
+          <div class="relative z-10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,rgba(244,63,94,0.15),rgba(236,72,153,0.15));">
+              <span class="iconify" data-icon="ri:tiktok-fill" data-width="24" style="color:#f43f5e;"></span>
+            </div>
+            <div class="text-left">
+              <div class="text-sm font-bold">@Danzsst</div>
+              <div class="text-xs text-slate-500">Akun utama</div>
+            </div>
+            <span class="iconify ml-auto text-slate-600" data-icon="solar:arrow-right-up-linear" data-width="18"></span>
+          </div>
+        </a>
+        <a href="https://www.tiktok.com/@Shiterss15" target="_blank" class="tiktok-card reveal-scale flex-1" style="transition-delay:0.1s;">
+          <div class="relative z-10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(99,102,241,0.15));">
+              <span class="iconify" data-icon="ri:tiktok-fill" data-width="24" style="color:#a855f7;"></span>
+            </div>
+            <div class="text-left">
+              <div class="text-sm font-bold">@Shiterss15</div>
+              <div class="text-xs text-slate-500">Second account</div>
+            </div>
+            <span class="iconify ml-auto text-slate-600" data-icon="solar:arrow-right-up-linear" data-width="18"></span>
+          </div>
+        </a>
+        <a href="https://www.tiktok.com/@Danzstt1" target="_blank" class="tiktok-card reveal-scale flex-1" style="transition-delay:0.2s;">
+          <div class="relative z-10 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(52,211,153,0.15));">
+              <span class="iconify" data-icon="ri:tiktok-fill" data-width="24" style="color:#6366f1;"></span>
+            </div>
+            <div class="text-left">
+              <div class="text-sm font-bold">@Danzstt1</div>
+              <div class="text-xs text-slate-500">Third account</div>
+            </div>
+            <span class="iconify ml-auto text-slate-600" data-icon="solar:arrow-right-up-linear" data-width="18"></span>
+          </div>
+        </a>
+      </div>
+      <p class="text-xs text-slate-600 mt-8 reveal" style="transition-delay:0.3s;">
+        <span class="iconify inline-block align-middle mr-1" data-icon="solar:info-circle-linear" data-width="14"></span>
+        Semua tiktok di atas punya gw. Klik aja yang mana aja.
+      </p>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-4xl mx-auto"></div>
+
+  <!-- QUOTE -->
+  <section class="py-24 px-6">
+    <div class="max-w-3xl mx-auto text-center reveal">
+      <span class="iconify mb-6" data-icon="solar:chat-square-like-bold-duotone" data-width="48" style="color:rgba(244,63,94,0.3);"></span>
+      <blockquote class="text-2xl md:text-3xl font-bold tracking-tight leading-snug mb-6">
+        "Udah bukan waktunya <span style="color:#f43f5e;">dreaming</span>, tapi waktunya <span style="background:linear-gradient(135deg,#f43f5e,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">doing</span>."
+      </blockquote>
+      <div class="text-sm text-slate-500">— Danz, 2025</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-12 px-6" style="border-top:1px solid rgba(255,255,255,0.05);">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-sm text-slate-600">© 2025 <span class="text-slate-400 font-semibold">Danz</span>. All rights reserved.</div>
+      <div class="flex items-center gap-6">
+        <a href="https://www.tiktok.com/@Danzsst" target="_blank" class="text-slate-500 hover:text-rose-400 transition-colors"><span class="iconify" data-icon="ri:tiktok-fill" data-width="20"></span></a>
+        <a href="https://www.tiktok.com/@Shiterss15" target="_blank" class="text-slate-500 hover:text-purple-400 transition-colors"><span class="iconify" data-icon="ri:tiktok-fill" data-width="20"></span></a>
+        <a href="https://www.tiktok.com/@Danzstt1" target="_blank" class="text-slate-500 hover:text-indigo-400 transition-colors"><span class="iconify" data-icon="ri:tiktok-fill" data-width="20"></span></a>
+      </div>
+      <div class="text-xs text-slate-700">Built with ❤️ & ☕ by Danz</div>
+    </div>
+  </footer>
+
+  <script>
+    // ========== LOADING — CEPET (±1.2 detik) ==========
+    (function() {
+      const bar = document.getElementById('loaderBar');
+      const pct = document.getElementById('loaderPercent');
+      const loader = document.getElementById('loader');
+      const particles = document.getElementById('loaderParticles');
+
+      // cuma 12 partikel (sebelumnya 30)
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'loader-particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 2 + 's';
+        p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        const c = ['rgba(244,63,94,0.4)','rgba(168,85,247,0.3)','rgba(99,102,241,0.3)'];
+        p.style.background = c[Math.floor(Math.random() * c.length)];
+        const s = (1 + Math.random() * 2) + 'px';
+        p.style.width = s; p.style.height = s;
+        particles.appendChild(p);
+      }
+
+      // langsung loncat cepat
+      const steps = [0, 25, 50, 75, 90, 100];
+      let i = 0;
+      const go = setInterval(() => {
+        bar.style.width = steps[i] + '%';
+        pct.textContent = 'Loading ' + steps[i] + '%';
+        i++;
+        if (i >= steps.length) {
+          clearInterval(go);
+          setTimeout(() => {
+            loader.classList.add('hidden');
+            // munculin hero
+            const hero = document.getElementById('heroContent');
+            hero.style.animation = 'fadeInUp 0.8s ease forwards';
+          }, 200);
+        }
+      }, 180);
+    })();
+
+    // ========== SCROLL REVEAL ==========
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale').forEach(el => obs.observe(el));
+
+    // ========== COPY ==========
+    function copyText(t) {
+      navigator.clipboard.writeText(t).then(() => showToast('✓ "' + t + '" copied!')).catch(() => {
+        const ta = document.createElement('textarea'); ta.value = t;
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta); showToast('✓ "' + t + '" copied!');
+      });
+    }
+    function showToast(m) {
+      const t = document.getElementById('toast'); t.textContent = m;
+      t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ========== SMOOTH SCROLL ==========
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const t = document.querySelector(this.getAttribute('href'));
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // ========== NAV SCROLL ==========
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.style.background = window.scrollY > 50 ? 'rgba(13,12,18,0.9)' : 'rgba(13,12,18,0.7)';
+      nav.style.boxShadow = window.scrollY > 50 ? '0 4px 30px rgba(0,0,0,0.3)' : 'none';
+    });
+
+    // ========== CURSOR GLOW ==========
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const g = document.createElement('div');
+      g.style.cssText = 'position:fixed;width:300px;height:300px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(244,63,94,0.06) 0%,transparent 70%);transition:transform 0.15s ease;';
+      document.body.appendChild(g);
+      document.addEventListener('mousemove', e => {
+        g.style.transform = 'translate(' + (e.clientX-150) + 'px,' + (e.clientY-150) + 'px)';
+      });
+    }
+  </script>
+</body>
+</html>
